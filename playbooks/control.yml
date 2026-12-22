@@ -5,7 +5,7 @@
 
   vars:
     a: 1
-    b: "a"
+    b: "c"
 
   tasks:
     - name: try when conditions
