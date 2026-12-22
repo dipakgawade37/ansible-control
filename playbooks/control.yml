@@ -17,7 +17,7 @@
    -name: print pattern
     ansible.builtin.debug:
       msg:
-        - "pattern" {{ item }}"
+        - "pattern {{ item }}"
     loop:
       - 1
       - 2
