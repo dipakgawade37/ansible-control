@@ -12,4 +12,4 @@
       ansible.builtin.debug:
         msg:
           - "value of a is : {{ a }}"
-      when: {{ b }} == "a"
+      when: b == "a"
