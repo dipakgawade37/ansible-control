@@ -26,3 +26,19 @@
         - 5
         - 6
       when: item % 2 == 0
+
+      - name: Check multiple Windows services
+        ansible.windows.win_service_info:
+          name: "{{ item }}"
+        loop:
+          - Spooler
+          - BITS
+          - CoworkVMService
+        register: service_results
+      
+      - name: Display service results
+        ansible.builtin.debug:
+          msg: "{{ item.item }} = {{ item.services[0].state | default('not_found') }}"
+        loop: "{{ service_results.results }}"
+        loop_control:
+          label: "{{ item.item }}"
