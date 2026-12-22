@@ -14,12 +14,11 @@
           - "value of a is : {{ a }}"
       when: b == "a"
 
-   -name: print pattern
-    ansible.builtin.debug:
-      msg:
-        - "pattern {{ item }}"
-    loop:
-      - 1
-      - 2
-      - 3
-  
+    - name: print pattern
+      ansible.builtin.debug:
+        msg:
+          - "pattern {{ item }}"
+      loop:
+        - 1
+        - 2
+        - 3
