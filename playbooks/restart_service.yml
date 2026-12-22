@@ -1,0 +1,60 @@
+---
+- name: Restart a Windows Service and Display Service Output
+  hosts: windows
+  gather_facts: true
+
+  vars:
+    target_service_name: "Spooler"
+    target_service_state: "restarted"
+
+  tasks:
+    - name: Display target OS details
+      ansible.builtin.debug:
+        msg:
+          - "OS Distribution: {{ ansible_facts['distribution'] | default('unknown') }}"
+          - "OS Version: {{ ansible_facts['distribution_version'] | default('unknown') }}"
+          - "OS Family: {{ ansible_facts['os_family'] | default('unknown') }}"
+          - "Architecture: {{ ansible_facts['architecture'] | default('unknown') }}"
+
+    - name: Check current state of {{ target_service_name }}
+      ansible.windows.win_service_info:
+        name: "{{ target_service_name }}"
+      register: svc_info
+      when: ansible_facts['os_family'] == "Windows"
+
+    
+    - name: Start the service only if it exists and is stopped
+      ansible.windows.win_service:
+        name: "{{ target_service_name }}"
+        state: started
+      register: service_result
+      when:
+        - svc_info.exists
+        - svc_info.services[0].state != "running"
+
+    - name: Display full win_service module output
+      ansible.builtin.debug:
+        var: service_result
+
+    - name: Display formatted summary of the Windows service state
+      ansible.builtin.debug:
+        msg:
+          - "Service Name: {{ service_result.name | default(target_service_name) }}"
+          - "Display Name: {{ service_result.display_name | default('N/A') }}"
+          - "Current State: {{ service_result.state | default('unknown') }}"
+          - "Start Mode: {{ service_result.start_mode | default('unknown') }}"
+          - "Changed: {{ service_result.changed }}"
+
+    - name: Search Windows 11 updates directly from Microsoft (no WSUS)
+      ansible.windows.win_updates:
+        category_names: "*"
+        server_selection: windows_update
+        state: searched
+      register: wu_internet_updates
+    
+    - name: Display available internet update count and titles
+      ansible.builtin.debug:
+        msg:
+          - "Updates Found: {{ wu_internet_updates.found_update_count | default(0) }}"
+          - "Reboot Required: {{ wu_internet_updates.reboot_required | default(false) }}"
+          - "Titles: {{ wu_internet_updates.updates | default({}) | dict2items | map(attribute='value.title') | list }}"
