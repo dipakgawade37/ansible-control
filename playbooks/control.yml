@@ -42,3 +42,14 @@
       loop: "{{ service_results.results }}"
       loop_control:
         label: "{{ item.item }}"
+
+    - name: Create users
+        ansible.builtin.user:
+          name: "{{ username }}"
+          state: present
+        loop:
+          - dipak
+          - ansible
+        loop_control:
+          loop_var: username
+          label: "{{ username }}"
