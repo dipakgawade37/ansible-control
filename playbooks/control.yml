@@ -74,3 +74,27 @@
         - name: Always run this cleanup or status check regardless of outcome
           ansible.builtin.debug:
             msg: "Finished block/rescue/always check on {{ inventory_hostname }}."
+
+    - name: Probe optional services while ignoring errors
+      ansible.windows.win_service_info:
+        name: "{{ item }}"
+      loop:
+        - Spooler
+        - NonExistentService123
+        - BITS
+      register: probe_results
+      ignore_errors: true
+
+    - name: Wait until each critical Windows service is running (until loop)
+      ansible.windows.win_service_info:
+        name: "{{ item }}"
+      loop:
+        - Spooler
+        - BITS
+      register: service_wait
+      until:
+        - service_wait.exists | default(false)
+        - service_wait.services[0].state == "running"
+      retries: 5
+      delay: 3
+      ignore_errors: true
