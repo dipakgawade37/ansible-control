@@ -57,3 +57,20 @@
       register: bits_check
       changed_when: "'Running' not in bits_check.stdout"
       failed_when: "'MISSING' in bits_check.stdout"
+
+    - name: Handle service restart safely with block, rescue, and always
+      block:
+        - name: Try to start a non-existent service to trigger rescue
+          ansible.windows.win_service:
+            name: NonExistentService123
+            state: started
+
+      rescue:
+        - name: Run recovery step when a task in block fails
+          ansible.builtin.debug:
+            msg: "Block failed on {{ inventory_hostname }}! Continuing with recovery steps."
+
+      always:
+        - name: Always run this cleanup or status check regardless of outcome
+          ansible.builtin.debug:
+            msg: "Finished block/rescue/always check on {{ inventory_hostname }}."
