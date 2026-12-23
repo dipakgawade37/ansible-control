@@ -42,3 +42,18 @@
       loop: "{{ service_results.results }}"
       loop_control:
         label: "{{ item.item }}"
+
+    - name: Query Spooler via sc.exe with custom failed_when and changed_when
+      ansible.windows.win_shell: sc.exe query Spooler
+      register: sc_out
+      changed_when: false
+      failed_when: sc_out.rc not in [0, 1060]
+
+    - name: Check BITS state and fail only if missing
+      ansible.windows.win_shell: |
+        $svc = Get-Service -Name BITS -ErrorAction SilentlyContinue
+        if (-not $svc) { "MISSING"; exit 0 }
+        $svc.Status.ToString()
+      register: bits_check
+      changed_when: "'Running' not in bits_check.stdout"
+      failed_when: "'MISSING' in bits_check.stdout"
